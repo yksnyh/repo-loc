@@ -11,11 +11,12 @@ import (
 )
 
 type Reporter struct {
-	path string
+	path        string
+	recordsOnly bool
 }
 
-func New(path string) *Reporter {
-	return &Reporter{path: path}
+func New(path string, recordsOnly bool) *Reporter {
+	return &Reporter{path: path, recordsOnly: recordsOnly}
 }
 
 func (r *Reporter) WriteCount(meta model.CountMeta, mode model.Mode, records []model.CountRecord) error {
@@ -28,11 +29,12 @@ func (r *Reporter) WriteCount(meta model.CountMeta, mode model.Mode, records []m
 	w := csv.NewWriter(f)
 	defer w.Flush()
 
-	// meta block
-	_ = w.Write([]string{"directory", meta.DirectoryName})
-	_ = w.Write([]string{"branch", meta.Branch})
-	_ = w.Write([]string{"commit", meta.CommitID})
-	_ = w.Write([]string{})
+	if !r.recordsOnly {
+		_ = w.Write([]string{"directory", meta.DirectoryName})
+		_ = w.Write([]string{"branch", meta.Branch})
+		_ = w.Write([]string{"commit", meta.CommitID})
+		_ = w.Write([]string{})
+	}
 
 	// header
 	_ = w.Write(format.CountHeader(mode))
@@ -79,13 +81,14 @@ func (r *Reporter) WriteDiff(meta model.DiffMeta, mode model.Mode, records []mod
 	w := csv.NewWriter(f)
 	defer w.Flush()
 
-	// meta block
-	_ = w.Write([]string{"directory", meta.DirectoryName})
-	_ = w.Write([]string{"before_branch", meta.BeforeBranch})
-	_ = w.Write([]string{"before_commit", meta.BeforeCommitID})
-	_ = w.Write([]string{"after_branch", meta.AfterBranch})
-	_ = w.Write([]string{"after_commit", meta.AfterCommitID})
-	_ = w.Write([]string{})
+	if !r.recordsOnly {
+		_ = w.Write([]string{"directory", meta.DirectoryName})
+		_ = w.Write([]string{"before_branch", meta.BeforeBranch})
+		_ = w.Write([]string{"before_commit", meta.BeforeCommitID})
+		_ = w.Write([]string{"after_branch", meta.AfterBranch})
+		_ = w.Write([]string{"after_commit", meta.AfterCommitID})
+		_ = w.Write([]string{})
+	}
 
 	// header
 	_ = w.Write(format.DiffHeader(mode))

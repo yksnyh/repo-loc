@@ -19,16 +19,17 @@ func runDiff(args []string) int {
 
 	from := fsFlag.String("from", "", "before ref (commit/branch/tag)")
 	to := fsFlag.String("to", "", "after ref (commit/branch/tag)")
-	rootPtr, modePtr, outPtr := bindCommon(fsFlag)
+	rootPtr, modePtr, outPtr, recordsOnlyPtr := bindCommon(fsFlag)
 
 	if err := fsFlag.Parse(args); err != nil {
 		return 2
 	}
 
 	common := CommonFlags{
-		Root: *rootPtr,
-		Mode: model.Mode(*modePtr),
-		Out:  *outPtr,
+		Root:        *rootPtr,
+		Mode:        model.Mode(*modePtr),
+		Out:         *outPtr,
+		RecordsOnly: *recordsOnlyPtr,
 	}
 	if err := common.Validate(); err != nil {
 		fmt.Fprintln(stderr(), err)
@@ -46,16 +47,16 @@ func runDiff(args []string) int {
 
 	var reporter model.Reporter
 	if common.Out != "" {
-		reporter = csvrep.New(common.Out)
+		reporter = csvrep.New(common.Out, common.RecordsOnly)
 	} else {
-		reporter = stdoutrep.New()
+		reporter = stdoutrep.New(common.RecordsOnly)
 	}
 
 	svc := diff.NewService(diff.Deps{
-		Git:      g,
-		Detector: det,
+		Git:       g,
+		Detector:  det,
 		Analyzers: reg,
-		Reporter: reporter,
+		Reporter:  reporter,
 	})
 
 	if err := svc.Run(diff.Input{

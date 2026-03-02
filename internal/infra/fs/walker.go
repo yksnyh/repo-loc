@@ -1,6 +1,7 @@
 package fs
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 
@@ -13,6 +14,14 @@ type Walker struct{}
 func NewWalker() *Walker { return &Walker{} }
 
 func (w *Walker) ListFiles(root string) ([]ports.FileEntry, error) {
+	info, err := os.Stat(root)
+	if err != nil {
+		return nil, fmt.Errorf("stat root: %w", err)
+	}
+	if !info.IsDir() {
+		return w.listSingleFile(root)
+	}
+
 	ig, err := LoadIgnore(root)
 	if err != nil {
 		return nil, err
@@ -68,4 +77,28 @@ func (w *Walker) ListFiles(root string) ([]ports.FileEntry, error) {
 		return nil, err
 	}
 	return out, nil
+}
+
+func (w *Walker) listSingleFile(root string) ([]ports.FileEntry, error) {
+	abs, err := filepath.Abs(root)
+	if err != nil {
+		return nil, fmt.Errorf("abs path: %w", err)
+	}
+
+	f, err := os.Open(abs)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+
+	buf := make([]byte, 4096)
+	n, _ := f.Read(buf)
+	if n > 0 && IsBinary(buf[:n]) {
+		return nil, nil
+	}
+
+	return []ports.FileEntry{{
+		RelPath: filepath.Base(abs),
+		AbsPath: abs,
+	}}, nil
 }

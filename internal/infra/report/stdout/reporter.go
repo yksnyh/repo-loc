@@ -10,20 +10,23 @@ import (
 )
 
 type Reporter struct {
-	w io.Writer
+	w           io.Writer
+	recordsOnly bool
 }
 
-func New() *Reporter {
-	return &Reporter{w: os.Stdout}
+func New(recordsOnly bool) *Reporter {
+	return &Reporter{w: os.Stdout, recordsOnly: recordsOnly}
 }
 
 func (r *Reporter) WriteCount(meta model.CountMeta, mode model.Mode, records []model.CountRecord) error {
-	fmt.Fprintln(r.w, "# meta")
-	fmt.Fprintf(r.w, "directory: %s\n", meta.DirectoryName)
-	fmt.Fprintf(r.w, "branch: %s\n", meta.Branch)
-	fmt.Fprintf(r.w, "commit: %s\n", meta.CommitID)
-	fmt.Fprintln(r.w, "")
-	fmt.Fprintln(r.w, "# records")
+	if !r.recordsOnly {
+		fmt.Fprintln(r.w, "# meta")
+		fmt.Fprintf(r.w, "directory: %s\n", meta.DirectoryName)
+		fmt.Fprintf(r.w, "branch: %s\n", meta.Branch)
+		fmt.Fprintf(r.w, "commit: %s\n", meta.CommitID)
+		fmt.Fprintln(r.w, "")
+		fmt.Fprintln(r.w, "# records")
+	}
 
 	sort.Slice(records, func(i, j int) bool {
 		if records[i].FilePath == records[j].FilePath {
@@ -50,14 +53,16 @@ func (r *Reporter) WriteCount(meta model.CountMeta, mode model.Mode, records []m
 }
 
 func (r *Reporter) WriteDiff(meta model.DiffMeta, mode model.Mode, records []model.DiffRecord) error {
-	fmt.Fprintln(r.w, "# meta")
-	fmt.Fprintf(r.w, "directory: %s\n", meta.DirectoryName)
-	fmt.Fprintf(r.w, "before_branch: %s\n", meta.BeforeBranch)
-	fmt.Fprintf(r.w, "before_commit: %s\n", meta.BeforeCommitID)
-	fmt.Fprintf(r.w, "after_branch: %s\n", meta.AfterBranch)
-	fmt.Fprintf(r.w, "after_commit: %s\n", meta.AfterCommitID)
-	fmt.Fprintln(r.w, "")
-	fmt.Fprintln(r.w, "# records")
+	if !r.recordsOnly {
+		fmt.Fprintln(r.w, "# meta")
+		fmt.Fprintf(r.w, "directory: %s\n", meta.DirectoryName)
+		fmt.Fprintf(r.w, "before_branch: %s\n", meta.BeforeBranch)
+		fmt.Fprintf(r.w, "before_commit: %s\n", meta.BeforeCommitID)
+		fmt.Fprintf(r.w, "after_branch: %s\n", meta.AfterBranch)
+		fmt.Fprintf(r.w, "after_commit: %s\n", meta.AfterCommitID)
+		fmt.Fprintln(r.w, "")
+		fmt.Fprintln(r.w, "# records")
+	}
 
 	sort.Slice(records, func(i, j int) bool {
 		if records[i].FilePath == records[j].FilePath {

@@ -27,11 +27,12 @@ func Run(args []string) int {
 
 func printUsage() {
 	fmt.Fprintln(stdout(), "Usage:")
-	fmt.Fprintln(stdout(), "  repoloc count [--root <path>] [--mode file|func] [--out <path>]")
-	fmt.Fprintln(stdout(), "  repoloc diff  --from <ref> --to <ref> [--root <path>] [--mode file|func] [--out <path>]")
+	fmt.Fprintln(stdout(), "  repoloc count [--root <path>] [--mode file|func] [--out <path>] [--records-only]")
+	fmt.Fprintln(stdout(), "  repoloc diff  --from <ref> --to <ref> [--root <path>] [--mode file|func] [--out <path>] [--records-only]")
 	fmt.Fprintln(stdout(), "")
 	fmt.Fprintln(stdout(), "Examples:")
 	fmt.Fprintln(stdout(), "  repoloc count --root . --mode file")
 	fmt.Fprintln(stdout(), "  repoloc count --out out.csv")
+	fmt.Fprintln(stdout(), "  repoloc count --records-only")
 	fmt.Fprintln(stdout(), "  repoloc diff --from HEAD~1 --to HEAD --mode file")
 }
